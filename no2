@@ -1,9 +1,9 @@
 local Players = game:GetService("Players")
 local Player = Players.LocalPlayer
 
-local BW = {}
+local BWLib = {}
 
-function BW.GetBlocks()
+function BWLib.GetBlocks()
     local Blocks = {}
     local MyAircraft = workspace.PIayerAircraft:FindFirstChild(Player.Name)
     if MyAircraft then
@@ -17,11 +17,12 @@ function BW.GetBlocks()
     return Blocks
 end
 
-function BW.PaintSolid(ctx, ColorName, R, G, B)
+function BWLib.PaintSolid(ctx, ColorName, R, G, B)
     local ActiveRemote = ctx and ctx.ActiveRemote
     local SetStatus = ctx and ctx.SetStatus or function() end
+    local GetBlocks = (ctx and ctx.GetBlocks) or BWLib.GetBlocks
     if not ActiveRemote then SetStatus(" Not connected", Color3.fromRGB(255,120,120)) return end
-    local Blocks = BW.GetBlocks()
+    local Blocks = GetBlocks()
     if #Blocks == 0 then SetStatus(" No Block found!", Color3.fromRGB(255,100,100)) return end
     local total = #Blocks
     for i, Block in ipairs(Blocks) do
@@ -32,12 +33,4 @@ function BW.PaintSolid(ctx, ColorName, R, G, B)
     SetStatus(" Done • " .. total .. "/" .. total .. " Blocks", Color3.fromRGB(120, 255, 120))
 end
 
-function BW.PaintWhite(ctx)
-    return BW.PaintSolid(ctx, "White", 255, 255, 255)
-end
-
-function BW.PaintBlack(ctx)
-    return BW.PaintSolid(ctx, "Black", 22, 22, 26)
-end
-
-return BW
+return BWLib
