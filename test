@@ -1,33 +1,12 @@
-local PaintLib = {}
-
-local function GetBlocks(Player)
-    local Blocks = {}
-    local MyAircraft = workspace.PIayerAircraft:FindFirstChild(Player.Name)
-    if MyAircraft then
-        for _, F2 in pairs(MyAircraft:GetChildren()) do
-            if F2:IsA("Model") and F2.Name == "BlockStd" then
-                local BK = F2:FindFirstChild("BlockStd")
-                if BK then table.insert(Blocks, BK) end
-            end
-        end
+return function(ctx)
+    local function PaintUrl(url)
+        local ActiveRemote = ctx.GetRemote()
+        if not ActiveRemote then ctx.SetStatus(" Not connected", Color3.fromRGB(255,120,120)) return end
+        if not url or url == "" then ctx.SetStatus(" Missing CDN URL", Color3.fromRGB(255,190,90)) return end
+        ctx.SetStatus(" Call API", Color3.fromRGB(245, 250, 255))
     end
-    return Blocks
-end
 
-function PaintLib.PaintSolid(opts, ColorName, R, G, B)
-    local ActiveRemote = opts.ActiveRemote
-    local Player = opts.Player
-    local SetStatus = opts.SetStatus
-    if not ActiveRemote then SetStatus(" Not connected", Color3.fromRGB(255,120,120)) return end
-    local Blocks = GetBlocks(Player)
-    if #Blocks == 0 then SetStatus(" No Block found!", Color3.fromRGB(255,100,100)) return end
-    local total = #Blocks
-    for i, Block in ipairs(Blocks) do
-        SetStatus(" Painting " .. ColorName .. " (" .. i .. "/" .. total .. ")")
-        task.spawn(function() ActiveRemote:InvokeServer(Block, Color3.fromRGB(R,G,B)) end)
-        task.wait(0.057)
-    end
-    SetStatus(" Done • " .. total .. "/" .. total .. " Blocks", Color3.fromRGB(120, 255, 120))
+    return {
+        PaintUrl = PaintUrl,
+    }
 end
-
-return PaintLib
