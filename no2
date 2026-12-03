@@ -1,36 +1,43 @@
-return function(ctx)
-    local function GetBlocks()
-        local Blocks = {}
-        local MyAircraft = workspace.PIayerAircraft:FindFirstChild(ctx.Player.Name)
-        if MyAircraft then
-            for _, F2 in pairs(MyAircraft:GetChildren()) do
-                if F2:IsA("Model") and F2.Name == "BlockStd" then
-                    local BK = F2:FindFirstChild("BlockStd")
-                    if BK then table.insert(Blocks, BK) end
-                end
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+
+local BW = {}
+
+function BW.GetBlocks()
+    local Blocks = {}
+    local MyAircraft = workspace.PIayerAircraft:FindFirstChild(Player.Name)
+    if MyAircraft then
+        for _, F2 in pairs(MyAircraft:GetChildren()) do
+            if F2:IsA("Model") and F2.Name == "BlockStd" then
+                local BK = F2:FindFirstChild("BlockStd")
+                if BK then table.insert(Blocks, BK) end
             end
         end
-        return Blocks
     end
-
-    local function PaintSolid(ColorName, R, G, B)
-        local ActiveRemote = ctx.GetRemote()
-        if not ActiveRemote then ctx.SetStatus(" Not connected", Color3.fromRGB(255,120,120)) return end
-        local Blocks = GetBlocks()
-        if #Blocks == 0 then ctx.SetStatus(" No Block found!", Color3.fromRGB(255,100,100)) return end
-        local total = #Blocks
-        for i, Block in ipairs(Blocks) do
-            ctx.SetStatus(" Painting " .. ColorName .. " (" .. i .. "/" .. total .. ")")
-            task.spawn(function() ActiveRemote:InvokeServer(Block, Color3.fromRGB(R,G,B)) end)
-            task.wait(0.057)
-        end
-        ctx.SetStatus(" Done • " .. total .. "/" .. total .. " Blocks", Color3.fromRGB(120, 255, 120))
-    end
-
-    return {
-        GetBlocks = GetBlocks,
-        PaintSolid = PaintSolid,
-        White = function() PaintSolid("White", 255, 255, 255) end,
-        Black = function() PaintSolid("Black", 0, 0, 0) end,
-    }
+    return Blocks
 end
+
+function BW.PaintSolid(ctx, ColorName, R, G, B)
+    local ActiveRemote = ctx and ctx.ActiveRemote
+    local SetStatus = ctx and ctx.SetStatus or function() end
+    if not ActiveRemote then SetStatus(" Not connected", Color3.fromRGB(255,120,120)) return end
+    local Blocks = BW.GetBlocks()
+    if #Blocks == 0 then SetStatus(" No Block found!", Color3.fromRGB(255,100,100)) return end
+    local total = #Blocks
+    for i, Block in ipairs(Blocks) do
+        SetStatus(" Painting " .. ColorName .. " (" .. i .. "/" .. total .. ")")
+        task.spawn(function() ActiveRemote:InvokeServer(Block, Color3.fromRGB(R,G,B)) end)
+        task.wait(0.057)
+    end
+    SetStatus(" Done • " .. total .. "/" .. total .. " Blocks", Color3.fromRGB(120, 255, 120))
+end
+
+function BW.PaintWhite(ctx)
+    return BW.PaintSolid(ctx, "White", 255, 255, 255)
+end
+
+function BW.PaintBlack(ctx)
+    return BW.PaintSolid(ctx, "Black", 22, 22, 26)
+end
+
+return BW
